@@ -7,7 +7,7 @@
 <meta name="description" content="Leather bags cut and stitched by hand in Addis Ababa. Shop the Gode Side Bag and see the lookbook. Free shipping worldwide.">
 <link rel="canonical" href="https://www.blackrhinofashion.com/">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b3261e'/%3E%3Cpath fill='%23f2efec' d='M4 22c0-4 3-8 8-8h3l3-6 2 6h2c3 0 5 2 6 5l1 3h-4l-1-2v4h-3v-4h-8v4H9v-4c-3 0-5-1-5-2z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="favicon.png">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="BlackRhino">
 <meta property="og:title" content="Gode Side Bag — handmade in Addis Ababa">
@@ -55,7 +55,7 @@
 
 <header>
   <div class="bar">
-    <a class="brand" href="#lookbook">BLACKRHINO</a>
+    <a class="brand" href="#lookbook" aria-label="BlackRhino, back to top"><img src="logo-mark.png" alt="" width="39" height="44"><span>BLACKRHINO</span></a>
     <nav aria-label="Primary" id="nav">
       <a href="#lookbook">Lookbook</a>
       <a href="#bags">Collection</a>
@@ -607,7 +607,7 @@ $('#ctForm').addEventListener('submit',e=>{e.preventDefault();const form=e.targe
 
 /* dock: once the lookbook is off screen */
 const dock=$('#dock');
-new IntersectionObserver(([e])=>{const on=!e.isIntersecting;dock.classList.toggle('show',on);dock.setAttribute('aria-hidden',!on);dock.querySelector('button').tabIndex=on?0:-1}).observe($('#lookbook'));
+new IntersectionObserver(([e])=>{const on=!e.isIntersecting;dock.classList.toggle('show',on);document.body.classList.toggle('past-lb',on);dock.setAttribute('aria-hidden',!on);dock.querySelector('button').tabIndex=on?0:-1}).observe($('#lookbook'));
 
 </script>
 </body>
