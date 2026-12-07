@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bag Slots · BlackRhino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16161a;--glass:rgba(255,255,255,.14);--edge:rgba(255,255,255,.42)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#cfd0cf}
+body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+
+#story{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#d4d5d3}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+#pv{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
+
+/* one bag: a real BlackRhino cut-out */
+.bag{position:relative}
+.bag img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .8em 1em rgba(0,0,0,.18))}
+
+/* glass slot panel */
+#panel{position:absolute;left:6%;right:6%;top:37%;height:22%;border-radius:2.6em;cursor:pointer;z-index:2;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 55%,rgba(255,255,255,.12));
+  backdrop-filter:blur(1.6em) saturate(1.25) brightness(1.06);-webkit-backdrop-filter:blur(1.6em) saturate(1.25) brightness(1.06);
+  box-shadow:0 0 0 .14em var(--edge) inset,0 1.6em 3.4em rgba(0,0,0,.18),0 .25em 0 rgba(255,255,255,.35) inset;
+  transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .5s,filter .5s,background .5s,box-shadow .5s,backdrop-filter .5s}
+#panel:before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.35;pointer-events:none;transition:opacity .5s;
+  background:
+    linear-gradient(90deg,transparent 33.1%,rgba(255,255,255,.6) 33.1%,rgba(255,255,255,.6) 33.5%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.6) 66.5%,rgba(255,255,255,.6) 66.9%,transparent 66.9%),
+    linear-gradient(transparent calc(50% - .2%),rgba(255,255,255,.35) calc(50% - .2%),rgba(255,255,255,.35) calc(50% + .2%),transparent calc(50% + .2%))}
+.word{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:500;font-size:3.4em;letter-spacing:.42em;text-indent:.42em;
+  text-shadow:0 .08em .5em rgba(0,0,0,.18);transition:opacity .5s,letter-spacing .6s,text-indent .6s;pointer-events:none;white-space:nowrap}
+#panel.used .word{opacity:0;letter-spacing:.7em;text-indent:.7em}
+.reels{position:absolute;inset:6% 4%;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;opacity:0;transition:opacity .3s}
+#panel.used .reels{opacity:1}
+.reel{position:relative;border-radius:1.6em;overflow:hidden;
+  -webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.strip{position:absolute;left:0;right:0;top:0}
+.cell{height:var(--ch);display:grid;place-items:center}
+.cell .bag{width:100%;height:100%;transform:scale(1.12)}
+#panel.pull{transform:translateY(2.2em) rotate(-.6deg) scale(.985);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+#panel.clear{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+#panel.clear:before{opacity:0}
+#panel.gone{opacity:0;transform:scale(.92);filter:blur(.6em)}
+
+#hint{position:absolute;left:0;right:0;top:61.6%;text-align:center;color:#fff;font-weight:500;font-size:2.7em;letter-spacing:.24em;text-transform:uppercase;
+  text-shadow:0 .1em .6em rgba(0,0,0,.25);z-index:2;pointer-events:none;transition:opacity .4s}
+#hint.off{opacity:0}
+
+#white{position:absolute;inset:0;background:#fff;opacity:0;z-index:3;pointer-events:none}
+#big{position:absolute;z-index:4;pointer-events:none;transform-origin:50% 50%}
+#big.swing{animation:swing .6s ease}
+@keyframes swing{0%{transform:rotate(0)}30%{transform:rotate(4deg)}65%{transform:rotate(-2.5deg)}100%{transform:rotate(0)}}
+#big .bag{width:100%;height:100%;transform-origin:50% 8%}
+
+#pack{position:absolute;left:0;right:0;bottom:14%;display:flex;flex-direction:column;align-items:center;gap:3.2em;z-index:5;opacity:0;pointer-events:none;transition:opacity .5s}
+#pack.on{opacity:1;pointer-events:auto}
+.sw{display:flex;gap:2.4em}
+.sw button{font:inherit;width:5em;height:5em;border-radius:50%;border:0;background:#f3f3f1 center/80% no-repeat;cursor:pointer;
+  box-shadow:0 0 0 .3em #fff;transition:transform .2s,box-shadow .2s}
+.sw button:hover{transform:scale(1.14)}
+.sw button.on{box-shadow:0 0 0 .3em #fff,0 0 0 .55em var(--ink)}
+#pname{font-size:2.5em;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#8a8a8f;font-weight:500}
+
+#end{position:absolute;inset:0;background:#000;color:#fff;z-index:10;display:none;cursor:pointer}
+#end.on{display:block}
+#end b{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-size:3.2em;letter-spacing:.7em;text-indent:.7em}
+#end span{position:absolute;left:0;right:0;bottom:10%;text-align:center;font-size:2.3em;letter-spacing:.3em;text-transform:uppercase;color:#6d6d72}
+</style>
+</head>
+<body>
+<div id="story">
+  <canvas id="cv"></canvas>
+  <video id="pv" muted playsinline preload="auto" crossorigin="anonymous" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261106_073138_ef13b890-f508-46d7-bf25-278d3144c3d5.mp4"></video>
+  <div id="panel" role="button" tabindex="0" aria-label="Spin the bag slots">
+    <div class="word">BLACKRHINO</div>
+    <div class="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
+  </div>
+  <div id="hint">Tap the glass to spin</div>
+  <div id="white"></div>
+  <div id="big"></div>
+  <div id="pack"><div class="sw" id="sw"></div><p id="pname"></p></div>
+  <div id="end"><b>BLACKRHINO</b><span>Tap to spin again</span></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+/* the bags: real BlackRhino cut-outs */
+const BAGS=[
+  {k:'gode',  n:'Gode Side Bag'},
+  {k:'mota',  n:'Mota Laptop Bag'},
+  {k:'pack1', n:'Backpack #1'},
+  {k:'pack3', n:'Backpack #3'},
+  {k:'fanny', n:'Fanny Pack'},
+  {k:'sling', n:'Sling Bag'},
+  {k:'travel',n:'Travel Backpack'}];
+const src=i=>`${BAGS[i].k}.png`;
+const bagEl=i=>{const d=document.createElement('div');d.className='bag';d.innerHTML=`<img src="${src(i)}" alt="">`;return d};
+BAGS.forEach((_,i)=>{new Image().src=src(i)});
+
+/* ---------- story size: 1em = 1% of the story width ---------- */
+const story=$('#story'),cv=$('#cv'),ctx=cv.getContext('2d');
+function size(){const w=Math.min(innerWidth,innerHeight*9/16);story.style.width=w+'px';story.style.height=w*16/9+'px';story.style.fontSize=w/100+'px';
+  const r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);measure();shown=-1;draw()}
+addEventListener('resize',size);
+
+/* ---------- her clip, cached frame by frame ---------- */
+const pv=$('#pv'),FPS=24;let NF=121,frames=[],count=0,head=0,want=0,shown=-1,drawing=false;
+const off=document.createElement('canvas');off.width=720;off.height=1280;const octx=off.getContext('2d');
+function grab(i,q){if(i<0||i>=NF||frames[i])return;octx.drawImage(pv,0,0,720,1280);off.toBlob(b=>{if(b&&!frames[i]){frames[i]=b;count++;if(i===want)draw()}},'image/jpeg',q)}
+pv.addEventListener('loadeddata',()=>{NF=Math.round(pv.duration*FPS);grab(0,.9);
+  if('requestVideoFrameCallback' in pv){const cb=(t,m)=>{grab(Math.round(m.mediaTime*FPS),.88);if(!pv.ended)pv.requestVideoFrameCallback(cb)};
+    pv.requestVideoFrameCallback(cb);pv.play().catch(()=>seekGrab())}
+  else seekGrab()},{once:true});
+let seeking=false;function seekGrab(){if(seeking)return;seeking=true;pv.pause();let i=0;
+  const next=()=>{while(i<NF&&frames[i])i++;if(i>=NF)return;pv.currentTime=Math.min(i/FPS+.001,pv.duration-.01)};
+  pv.addEventListener('seeked',()=>{grab(i,.88);i++;next()});next()}
+pv.addEventListener('ended',seekGrab);setTimeout(()=>{if(count<NF-2)seekGrab()},7000);
+pv.load();
+function nearest(t){if(frames[t])return t;for(let d=1;d<NF;d++){if(frames[t-d])return t-d;if(frames[t+d])return t+d}return -1}
+async function draw(){if(drawing)return;const i=nearest(want);if(i<0||i===shown)return;drawing=true;
+  try{const bm=await createImageBitmap(frames[i]);const W=cv.width,H=cv.height,s=Math.max(W/bm.width,H/bm.height);
+    ctx.drawImage(bm,(W-bm.width*s)/2,(H-bm.height*s)/2,bm.width*s,bm.height*s);bm.close&&bm.close();shown=i}catch(e){}
+  drawing=false;if(nearest(want)!==shown)draw()}
+let tw=0;function play(to,ms){cancelAnimationFrame(tw);const from=head,t0=performance.now();
+  const step=now=>{const p=Math.min(1,(now-t0)/ms);head=from+(to-from)*p;const w=Math.round(head);if(w!==want){want=w;draw()}if(p<1)tw=requestAnimationFrame(step)};tw=requestAnimationFrame(step)}
+function cut(i){cancelAnimationFrame(tw);head=i;want=i;draw()}
+window.__hero={get ready(){return count>=NF-2},get settled(){return shown===nearest(want)}};
+
+/* ---------- reels ---------- */
+const panel=$('#panel'),hint=$('#hint'),reels=[...document.querySelectorAll('.reel')];let ch=0,cur=[2,0,1];
+function measure(){ch=reels[0].clientHeight;panel.style.setProperty('--ch',ch+'px')}
+function setReel(k,i){const s=reels[k].querySelector('.strip');s.innerHTML='';const c=document.createElement('div');c.className='cell';c.appendChild(bagEl(i));s.appendChild(c);s.style.transform='';s.style.filter=''}
+cur.forEach((i,k)=>setReel(k,i));
+const TARGETS=[0,1,3,5,6,4,2];let tIdx=0,reelAnims=[];
+function startReels(){const target=TARGETS[tIdx++%TARGETS.length];let done=0;panel.classList.add('used');measure();
+  reels.forEach((r,k)=>{const s=r.querySelector('.strip');s.innerHTML='';const list=[cur[k]];
+    for(let j=0;j<14+6*k;j++)list.push(Math.floor(Math.random()*BAGS.length));list.push(target);
+    list.forEach(i=>{const c=document.createElement('div');c.className='cell';c.appendChild(bagEl(i));s.appendChild(c)});
+    const dist=(list.length-1)*ch;s.style.filter='blur(.35em)';
+    const a=s.animate([{transform:'translateY(0)'},{transform:`translateY(${-(dist+.18*ch)}px)`,offset:.9},{transform:`translateY(${-(dist-.06*ch)}px)`,offset:.96},{transform:`translateY(${-dist}px)`}],
+      {duration:1200+420*k,easing:'cubic-bezier(.2,.55,.3,1)',fill:'forwards'});
+    reelAnims.push(a);setTimeout(()=>{s.style.filter=''},900+420*k);
+    a.onfinish=()=>{if(state!=='spin')return;cur[k]=target;a.cancel();setReel(k,target);if(++done===3)jackpot(target)}})}
+
+/* ---------- the jackpot ---------- */
+const white=$('#white'),big=$('#big'),pack=$('#pack'),sw=$('#sw'),pname=$('#pname'),endEl=$('#end');
+let state='idle',timers=[],active=0,whiteAnim=null;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function jackpot(target){active=target;
+  later(()=>{const o={duration:600,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'};
+    reelAnims.push(reels[0].animate([{transform:'none',opacity:1},{transform:'translateX(-80%)',opacity:0}],o));
+    reelAnims.push(reels[2].animate([{transform:'none',opacity:1},{transform:'translateX(80%)',opacity:0}],o));
+    panel.classList.add('clear')},450);
+  later(()=>{const sr=story.getBoundingClientRect(),cr=reels[1].querySelector('.bag').getBoundingClientRect();
+    const S=sr.width*.8,cx=sr.width/2,cy=sr.height*.47;
+    big.style.cssText=`width:${S}px;height:${S}px;left:${cx-S/2}px;top:${cy-S/2}px;display:block`;big.innerHTML='';big.appendChild(bagEl(target));
+    const dx=cr.left-sr.left+cr.width/2-cx,dy=cr.top-sr.top+cr.height/2-cy;
+    big.animate([{transform:`translate(${dx}px,${dy}px) scale(${cr.width/S})`},{transform:'none'}],{duration:760,easing:'cubic-bezier(.55,0,.2,1)',fill:'backwards'});
+    reels[1].style.visibility='hidden';panel.classList.add('gone')},1150);
+  later(()=>{whiteAnim=white.animate([{opacity:0},{opacity:1}],{duration:650,easing:'ease-in-out',fill:'forwards'})},1700);
+  later(()=>{state='pack';buildSw();pack.classList.add('on');idle()},2350)}
+function buildSw(){sw.innerHTML='';BAGS.forEach((b,i)=>{const x=document.createElement('button');x.style.backgroundImage=`url(${src(i)})`;x.setAttribute('aria-label',b.n);
+  x.className=i===active?'on':'';x.onclick=e=>{e.stopPropagation();pick(i)};sw.appendChild(x)});pname.textContent=`${BAGS[active].n} · BlackRhino`}
+function pick(i){active=i;big.querySelector('img').src=src(i);[...sw.children].forEach((b,j)=>b.className=j===i?'on':'');pname.textContent=`${BAGS[i].n} · BlackRhino`;
+  big.classList.remove('swing');void big.offsetWidth;big.classList.add('swing');idle()}
+
+/* ---------- spin, end card, restart ---------- */
+function spin(){if(state!=='idle')return;state='spin';clearTimers();hint.classList.add('off');
+  if(head>.5)cut(0);play(NF-1,(NF-1)/FPS*1000);
+  later(()=>panel.classList.add('pull'),1720);
+  later(()=>{panel.classList.remove('pull');startReels()},2050)}
+function toEnd(){if(state!=='pack')return;state='end';endEl.classList.add('on');idle()}
+function restart(){if(state!=='end')return;state='reset';clearTimers();
+  pack.classList.remove('on');big.style.display='none';whiteAnim&&whiteAnim.cancel();white.style.opacity=0;
+  reelAnims.forEach(a=>a.cancel());reelAnims=[];reels[1].style.visibility='';panel.className='';cur.forEach((i,k)=>setReel(k,i));
+  cut(0);const wait=()=>{if(window.__hero.settled){endEl.classList.remove('on');state='idle';later(spin,350)}else requestAnimationFrame(wait)};wait()}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+
+panel.addEventListener('click',spin);
+pack.addEventListener('click',e=>{if(!e.target.closest('.sw'))toEnd()});
+white.style.pointerEvents='none';
+story.addEventListener('click',e=>{if(state==='pack'&&!e.target.closest('.sw'))toEnd()});
+endEl.addEventListener('click',e=>{e.stopPropagation();restart()});
+addEventListener('keydown',e=>{if(e.code!=='Space')return;e.preventDefault();state==='idle'?spin():state==='pack'?toEnd():state==='end'&&restart()});
+
+/* ---------- autoplay once the clip is cached ---------- */
+let idleT=0;
+function idle(){clearTimeout(idleT);if(!window.__hero.ready){idleT=setTimeout(idle,500);return}
+  const ms=state==='idle'?4200:state==='pack'?2800:state==='end'?2600:0;if(!ms)return;
+  idleT=setTimeout(()=>{state==='idle'?spin():state==='pack'?toEnd():restart()},ms)}
+addEventListener('pointermove',idle);
+const _later=later;
+size();idle();
+</script>
+</body>
+</html>
