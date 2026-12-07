@@ -15,7 +15,6 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);-web
 
 #story{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#d4d5d3}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
-#pv{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
 
 /* one bag: a real BlackRhino cut-out */
 .bag{position:relative}
@@ -32,7 +31,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);-web
     linear-gradient(90deg,transparent 33.1%,rgba(255,255,255,.6) 33.1%,rgba(255,255,255,.6) 33.5%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.6) 66.5%,rgba(255,255,255,.6) 66.9%,transparent 66.9%),
     linear-gradient(transparent calc(50% - .2%),rgba(255,255,255,.35) calc(50% - .2%),rgba(255,255,255,.35) calc(50% + .2%),transparent calc(50% + .2%))}
 .word{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:500;font-size:3.4em;letter-spacing:.42em;text-indent:.42em;
-  text-shadow:0 .08em .5em rgba(0,0,0,.18);transition:opacity .5s,letter-spacing .6s,text-indent .6s;pointer-events:none;white-space:nowrap}
+  text-shadow:0 .06em .2em rgba(0,0,0,.35),0 0 1.2em rgba(0,0,0,.35);transition:opacity .5s,letter-spacing .6s,text-indent .6s;pointer-events:none;white-space:nowrap}
 #panel.used .word{opacity:0;letter-spacing:.7em;text-indent:.7em}
 .reels{position:absolute;inset:6% 4%;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;opacity:0;transition:opacity .3s}
 #panel.used .reels{opacity:1}
@@ -74,7 +73,6 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);-web
 <body>
 <div id="story">
   <canvas id="cv"></canvas>
-  <video id="pv" muted playsinline preload="auto" crossorigin="anonymous" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261106_073138_ef13b890-f508-46d7-bf25-278d3144c3d5.mp4"></video>
   <div id="panel" role="button" tabindex="0" aria-label="Spin the bag slots">
     <div class="word">BLACKRHINO</div>
     <div class="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
@@ -107,27 +105,16 @@ function size(){const w=Math.min(innerWidth,innerHeight*9/16);story.style.width=
 addEventListener('resize',size);
 
 /* ---------- her clip, cached frame by frame ---------- */
-const pv=$('#pv'),FPS=24;let NF=121,frames=[],count=0,head=0,want=0,shown=-1,drawing=false;
-const off=document.createElement('canvas');off.width=720;off.height=1280;const octx=off.getContext('2d');
-function grab(i,q){if(i<0||i>=NF||frames[i])return;octx.drawImage(pv,0,0,720,1280);off.toBlob(b=>{if(b&&!frames[i]){frames[i]=b;count++;if(i===want)draw()}},'image/jpeg',q)}
-pv.addEventListener('loadeddata',()=>{NF=Math.round(pv.duration*FPS);grab(0,.9);
-  if('requestVideoFrameCallback' in pv){const cb=(t,m)=>{grab(Math.round(m.mediaTime*FPS),.88);if(!pv.ended)pv.requestVideoFrameCallback(cb)};
-    pv.requestVideoFrameCallback(cb);pv.play().catch(()=>seekGrab())}
-  else seekGrab()},{once:true});
-let seeking=false;function seekGrab(){if(seeking)return;seeking=true;pv.pause();let i=0;
-  const next=()=>{while(i<NF&&frames[i])i++;if(i>=NF)return;pv.currentTime=Math.min(i/FPS+.001,pv.duration-.01)};
-  pv.addEventListener('seeked',()=>{grab(i,.88);i++;next()});next()}
-pv.addEventListener('ended',seekGrab);setTimeout(()=>{if(count<NF-2)seekGrab()},7000);
-pv.load();
-function nearest(t){if(frames[t])return t;for(let d=1;d<NF;d++){if(frames[t-d])return t-d;if(frames[t+d])return t+d}return -1}
-async function draw(){if(drawing)return;const i=nearest(want);if(i<0||i===shown)return;drawing=true;
-  try{const bm=await createImageBitmap(frames[i]);const W=cv.width,H=cv.height,s=Math.max(W/bm.width,H/bm.height);
-    ctx.drawImage(bm,(W-bm.width*s)/2,(H-bm.height*s)/2,bm.width*s,bm.height*s);bm.close&&bm.close();shown=i}catch(e){}
-  drawing=false;if(nearest(want)!==shown)draw()}
+/* ---------- her photo: a still, with a slow push-in that runs on the same timeline the clip did ---------- */
+const FPS=24,NF=121,photo=new Image();let head=0,want=0,shown=-1,loaded=false;
+photo.onload=()=>{loaded=true;draw()};photo.src='look-trench.jpg';
+function draw(){if(!loaded)return;const W=cv.width,H=cv.height,p=head/(NF-1),z=1+.07*Math.sin(p*Math.PI/2);
+  const s=Math.max(W/photo.width,H/photo.height)*z,x=(W-photo.width*s)/2-W*.02*p,y=(H-photo.height*s)*.42;
+  ctx.drawImage(photo,x,y,photo.width*s,photo.height*s);shown=want}
 let tw=0;function play(to,ms){cancelAnimationFrame(tw);const from=head,t0=performance.now();
-  const step=now=>{const p=Math.min(1,(now-t0)/ms);head=from+(to-from)*p;const w=Math.round(head);if(w!==want){want=w;draw()}if(p<1)tw=requestAnimationFrame(step)};tw=requestAnimationFrame(step)}
+  const step=now=>{const q=Math.min(1,(now-t0)/ms);head=from+(to-from)*q;want=Math.round(head);draw();if(q<1)tw=requestAnimationFrame(step)};tw=requestAnimationFrame(step)}
 function cut(i){cancelAnimationFrame(tw);head=i;want=i;draw()}
-window.__hero={get ready(){return count>=NF-2},get settled(){return shown===nearest(want)}};
+window.__hero={get ready(){return loaded},get settled(){return shown===want}};
 
 /* ---------- reels ---------- */
 const panel=$('#panel'),hint=$('#hint'),reels=[...document.querySelectorAll('.reel')];let ch=0,cur=[2,0,1];
