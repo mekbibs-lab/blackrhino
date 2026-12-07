@@ -253,3 +253,34 @@ footer a:hover{color:#fff}
 .toast.show{transform:translate(-50%,0);opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media (max-width:620px){.ar-grid{columns:2}}
+
+/* ---------- TRUST STRIP ---------- */
+.trust{list-style:none;padding:0;margin:clamp(40px,5vw,72px) 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border-top:1px solid var(--line)}
+.trust li{padding:22px 24px 0 0;display:flex;flex-direction:column;gap:4px}
+.trust b{font:600 16px/1.3 var(--head)}
+.trust span{font-size:14px;color:var(--ink-2)}
+.item .shot,.item h3{cursor:pointer}
+.item .shot:focus-visible,.item h3:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* ---------- BAG DETAILS ---------- */
+.pd{border:0;padding:0;border-radius:var(--r);width:min(940px,calc(100vw - 24px));max-height:calc(100svh - 24px);color:var(--ink);background:#fff;overflow:auto}
+.pd::backdrop{background:rgba(17,18,20,.55);backdrop-filter:blur(4px)}
+.pd[open]{display:grid;grid-template-columns:1.1fr 1fr;animation:lbx .25s ease}
+.pd-img{background:var(--panel);aspect-ratio:4/5}
+.pd-img img{width:100%;height:100%;object-fit:cover}
+.pd-img img.contain{object-fit:contain;padding:9%;mix-blend-mode:multiply}
+.pd-body{padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:10px}
+.pd-body h3{font:600 clamp(24px,2.6vw,32px)/1.1 var(--head);letter-spacing:-.02em}
+.pd-pr{font:600 17px var(--body)}
+.pd-facts{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:10px 0;padding:14px 0;border-block:1px solid var(--line);font-size:14px}
+.pd-facts dt{color:var(--mute)}
+.pd-act{display:flex;flex-wrap:wrap;gap:10px}
+.pd details{font-size:14px;color:var(--ink-2);margin-top:6px}
+.pd summary{cursor:pointer;color:var(--ink);font-weight:500}
+.pd details p{margin-top:8px}
+.pd-x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:16px;cursor:pointer;z-index:2}
+@media (max-width:700px){.pd[open]{grid-template-columns:1fr}.pd-img{aspect-ratio:1}}
+
+/* ---------- WHATSAPP ---------- */
+.wa{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:41;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#25d366;color:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);transition:transform .2s}
+.wa:hover{transform:scale(1.06)}

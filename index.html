@@ -95,6 +95,11 @@
   </div>
   <div class="tabs" role="toolbar" aria-label="Filter the collection" id="tabs"></div>
   <div class="grid" id="grid" aria-live="polite"></div>
+  <ul class="trust">
+    <li><b>Made by hand in Addis Ababa</b><span>Cut, stitched and finished in our own workshop.</span></li>
+    <li><b>Free shipping, anywhere</b><span>We send it from Addis. You pay nothing extra.</span></li>
+    <li><b>Hold it before you buy</b><span>Century Mall, shop #209. Or ask us on WhatsApp for more photos.</span></li>
+  </ul>
 </section>
 
 <section class="anat" id="bag" aria-labelledby="bag-h">
@@ -254,6 +259,23 @@
   <b>Gode Side Bag<small>ብር 12,321 · free shipping</small></b>
   <button class="btn" data-add="gode" tabindex="-1">Add to bag</button>
 </div>
+<dialog class="pd" id="pd" aria-labelledby="pdName">
+  <button class="pd-x" id="pdClose" aria-label="Close">✕</button>
+  <div class="pd-img"><img id="pdImg" alt=""></div>
+  <div class="pd-body">
+    <p class="kicker" id="pdBrand"></p>
+    <h3 id="pdName"></h3>
+    <p class="pd-pr" id="pdPr"></p>
+    <dl class="pd-facts">
+      <dt>Material</dt><dd id="pdMat"></dd>
+      <dt>Made in</dt><dd>Addis Ababa, by hand</dd>
+      <dt>Size</dt><dd>Being measured. Ask us and we'll send it.</dd>
+    </dl>
+    <div class="pd-act" id="pdAct"></div>
+    <details><summary>Caring for the leather</summary><p>Wipe it with a dry cloth. If it gets wet, let it dry slowly, away from heat or sun. Now and then rub in a little neutral leather cream. Keep it stuffed with paper and out of plastic when you put it away.</p></details>
+  </div>
+</dialog>
+<a class="wa" href="https://wa.me/251913027102?text=Hi%20BlackRhino" target="_blank" rel="noopener" aria-label="Message us on WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg></a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="site.js"></script>
@@ -543,6 +565,18 @@
   const more=document.createElement('div');more.className='ar-more';more.innerHTML=`<button class="btn ghost">Show all ${order.length} bags</button>`;grid.after(more);
   more.onclick=()=>{grid.dataset.open=1;grid.querySelectorAll('[data-more]').forEach(it=>it.hidden=false);more.hidden=true};
   grid.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(!a)return;const m=$('#ctForm [name=msg]');if(m)m.value=`Hi, I'd like to order the ${a.dataset.ask}. `});
+  const pd=$('#pd'),WA='251913027102';
+  grid.querySelectorAll('.item').forEach((it,i)=>{it.dataset.k=order[i];it.querySelectorAll('.shot,h3').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Details: '+PRODUCTS[order[i]].name)})});
+  function openPd(k){const p=PRODUCTS[k],wa=`https://wa.me/${WA}?text=${encodeURIComponent(`Hi, I'm asking about the ${p.name}.`)}`;
+    $('#pdImg').src=p.img;$('#pdImg').alt=p.name;$('#pdImg').className=p.contain?'contain':'';$('#pdImg').style.objectPosition=p.pos||'';
+    $('#pdBrand').textContent=p.cat?(p.brand==='BR'?'BlackRhino · In stock':'Hareg Design · Collab'):p.live?'BlackRhino · In stock':'BlackRhino · '+p.status;
+    $('#pdName').textContent=p.name;$('#pdMat').textContent=p.d;
+    $('#pdPr').textContent=p.price?p.price+' · free shipping':p.cat?'Price on request':'Price when it drops';
+    $('#pdAct').innerHTML=(p.live?`<button class="btn gold" data-add="${k}">Add to bag</button>`:'')+`<a class="btn${p.live?' ghost':''}" href="${wa}" target="_blank" rel="noopener">Ask on WhatsApp</a>`;
+    pd.showModal()}
+  grid.addEventListener('click',e=>{const t=e.target.closest('.shot,h3');if(t)openPd(t.closest('.item').dataset.k)});
+  grid.addEventListener('keydown',e=>{const t=e.target.closest('.shot,h3');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPd(t.closest('.item').dataset.k)}});
+  $('#pdClose').onclick=()=>pd.close();pd.addEventListener('click',e=>{if(e.target===pd)pd.close()});
   tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
     tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
     grid.classList.add('fading');
